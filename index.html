@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ហ្គេមផ្សងព្រេងចំណេះដឹងទូទៅ (Advanced Quiz Game)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .game-container {
+            background: #ffffff;
+            color: #333;
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #f1f2f6;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #2f3640;
+        }
+        .question-box {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            min-height: 60px;
+            color: #333;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn-option {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            text-align: left;
+            padding-left: 20px;
+        }
+        .btn-option:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        .btn-option:active {
+            transform: translateY(0);
+        }
+        .correct {
+            background-color: #2ecc71 !important;
+        }
+        .wrong {
+            background-color: #e74c3c !important;
+        }
+        #next-btn {
+            margin-top: 20px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+        }
+        #next-btn:hover {
+            background-color: #219653;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🎮 ហ្គេមប្រជែងចំណេះដឹង (Multi-Level Quiz)</h1>
+    <div class="stats">
+        <span id="level-display">វគ្គទី (Level): 1</span>
+        <span id="score-display">ពិន្ទុ (Score): 0</span>
+    </div>
+    
+    <div class="question-box" id="question">កំពុងផ្ទុកសំណួរ...</div>
+    
+    <div class="options-container" id="options">
+        <!-- ជម្រើសចម្លើយនឹងត្រូវបង្កើតឡើងតាម JavaScript -->
+    </div>
+
+    <button id="next-btn" onclick="nextQuestion()">សំណួរាបន្ទាប់ ➡️</button>
+</div>
+
+<script>
+    // ទិន្នន័យសំណួរแบ่งជាច្រើនវគ្គ (Levels)
+    const levelsData = [
+        // វគ្គទី ១: កម្រិតងាយ (Easy)
+        [
+            {
+                q: "តើទីក្រុងភ្នំពេញជារាជធានីនៃប្រទេសអ្វី?",
+                options: ["វៀតណាម", "ថៃ", "កម្ពុជា", "ឡាវ"],
+                answer: 2
+            },
+            {
+                q: "តើភពផែនដីស្ថិតនៅក្នុងប្រព័ន្ធអ្វី?",
+                options: ["ប្រព័ន្ធព្រះអាទិត្យ", "ប្រព័ន្ធកាឡាក់ស៊ីមីគីវ៉េ", "ប្រព័ន្ធផ្កាយដុះកន្ទុយ", "ប្រព័ន្ធព្រះច័ន្ទ"],
+                answer: 0
+            },
+            {
+                q: "តើទឹកកកកើតឡើងពីអ្វីនៅពេលវាប្រែរូបភាព?",
+                options: ["ឧស្ម័នអុកស៊ីសែន", "កាបូនឌីអុកស៊ីត", "ទឹក (H2O)", "អាសូត"],
+                answer: 2
+            }
+        ],
+        // វគ្គទី ២: កម្រិតមធ្យម (Medium)
+        [
+            {
+                q: "តើប្រាសាទអង្គរវត្តត្រូវបានសាងសង់ឡើងក្នុងសតវត្សរ៍ទីប៉ុន្មាន?",
+                options: ["សតវត្សរ៍ទី១០", "សតវត្សរ៍ទី១១", "សតវត្សរ៍ទី១២", "សតវត្សរ៍ទី១៣"],
+                answer: 2
+            },
+            {
+                q: "តើមហាសមុទ្រណាដែលមានទំហំធំជាងគេបង្អស់នៅលើពិភពលោក?",
+                options: ["មហាសមុទ្រអាត្លង់ទិក", "មហាសមុទ្រប៉ាស៊ីហ្វិក", "មហាសមុទ្រឥណ្ឌា", "មហាសមុទ្រអាក់ទិច"],
+                answer: 1
+            },
+            {
+                q: "តើឧស្ម័នអ្វីដែលមានបរិមាណច្រើនជាងគេនៅក្នុងបរិយាកាសផែនដី?",
+                options: ["អុកស៊ីសែន", "កាបូនឌីអុកស៊ីត", "អាសូត (Nitrogen)", "អ៊ីដ្រូសែន"],
+                answer: 2
+            }
+        ],
+        // វគ្គទី ៣: កម្រិតពិបាក (Hard / Advanced)
+        [
+            {
+                q: "តើអ្នកវិទ្យាសាស្ត្រណាជាអ្នករកឃើញទ្រឹស្តី σχετικότητα (Relativity)?",
+                options: ["អែប៊ីស្ទីន (Albert Einstein)", "អ៊ីសាក ញូតុន", "នីកូឡា តេស្លា", "កាលីលេអូ"],
+                answer: 0
+            },
+            {
+                q: "តើធាតុគីមីមួយណាដែលមាននិមិត្តសញ្ញា 'Au' ក្នុងតារាងខួប?",
+                options: ["ប្រាក់ (Silver)", "មាស (Gold)", "ស្ពាន់ (Copper)", "ដែក (Iron)"],
+                answer: 1
+            },
+            {
+                q: "តើស្រទាប់បរិយាកាសមួយណាដែលជួយការពារផែនដីពីកាំរស្មីយូវី (UV)?",
+                options: ["ស្រទាប់ត្រូប៉ូស្មែរ (Troposphere)", "ស្រទាប់អូហ្សូន (Ozone Layer)", "ស្រទាប់អ៊ីយ៉ុងស្មែរ", "ស្រទាប់ស្ត្រាតូស្មែរ"],
+                answer: 1
+            }
+        ]
+    ];
+
+    let currentLevel = 0;
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const levelDisplay = document.getElementById("level-display");
+    const scoreDisplay = document.getElementById("score-display");
+    const nextBtn = document.getElementById("next-btn");
+
+    function loadQuestion() {
+        nextBtn.style.display = "none";
+        let currentQ = levelsData[currentLevel][currentQuestionIndex];
+        
+        levelDisplay.innerText = `វគ្គទី (Level): ${currentLevel + 1}`;
+        scoreDisplay.innerText = `ពិន្ទុ (Score): ${score}`;
+        questionEl.innerText = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+        
+        optionsEl.innerHTML = "";
+        currentQ.options.forEach((opt, index) => {
+            let btn = document.createElement("button");
+            btn.className = "btn-option";
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIdx, button) {
+        let currentQ = levelsData[currentLevel][currentQuestionIndex];
+        let allButtons = optionsEl.getElementsByTagName("button");
+
+        // បិទការចុចបញ្ឈប់ក្រោយជ្រើសរើសរួច
+        for (let b of allButtons) {
+            b.disabled = true;
+        }
+
+        if (selectedIdx === currentQ.answer) {
+            button.classList.add("correct");
+            score += 10;
+        } else {
+            button.classList.add("wrong");
+            allButtons[currentQ.answer].classList.add("correct"); // បង្ហាញចម្លើយត្រូវ
+        }
+
+        scoreDisplay.innerText = `ពិន្ទុ (Score): ${score}`;
+        nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < levelsData[currentLevel].length) {
+            loadQuestion();
+        } else {
+            currentLevel++;
+            currentQuestionIndex = 0;
+            if (currentLevel < levelsData.length) {
+                alert(`អបអរសាទរ! អ្នកបានឆ្លងផុតវគ្គទី ${currentLevel} ចូលដល់វគ្គបន្ទាប់!`);
+                loadQuestion();
+            } else {
+                document.querySelector(".game-container").innerHTML = `
+                    <h1>🎉 សូមអបអរសាទរ!</h1>
+                    <p>អ្នកបានបញ្ចប់គ្រប់វគ្គទាំងអស់ដោយជោគជ័យ!</p>
+                    <h2>ពិន្ទុសរុបរបស់អ្នក៖ ${score} ពិន្ទុ</h2>
+                    <button onclick="location.reload()" class="btn-option" style="text-align:center; background:#27ae60;">លេងម្តងទៀត 🔄</button>
+                `;
+            }
+        }
+    }
+
+    // ចាប់ផ្តើមលេងដំបូង
+    loadQuestion();
+</script>
+
+</body>
+</html>
